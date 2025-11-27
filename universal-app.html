@@ -1,0 +1,1519 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>InsureVoice AI</title>
+    <meta name="theme-color" content="#1e293b">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <style>
+        :root {
+            --primary-blue: #3b82f6;
+            --primary-green: #10b981;
+            --primary-red: #ef4444;
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-tertiary: #334155;
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            --border-color: rgba(148, 163, 184, 0.2);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(135deg, var(--bg-primary), var(--bg-secondary), var(--bg-tertiary));
+            min-height: 100vh;
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+        
+        /* Estilos base móvil */
+        .mobile-layout {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            touch-action: manipulation;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        
+        /* Estilos desktop */
+        .desktop-layout {
+            min-height: 100vh;
+            position: relative;
+        }
+        
+        .header {
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .mobile-layout .header {
+            padding: 0.75rem 1rem;
+            position: fixed;
+            top: 0;
+            width: 100%;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .title {
+            font-size: clamp(1.2rem, 4vw, 2rem);
+            font-weight: 700;
+            background: linear-gradient(45deg, #60a5fa, #34d399, #fbbf24);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+        
+        .subtitle {
+            color: var(--text-muted);
+            font-size: clamp(0.8rem, 2vw, 1rem);
+            margin-top: 0.25rem;
+        }
+        
+        .device-badge {
+            background: rgba(59, 130, 246, 0.2);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            color: #60a5fa;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .container {
+            padding: 2rem 1rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .mobile-layout .container {
+            padding-top: 120px;
+            height: 100vh;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        .main-content {
+            display: grid;
+            gap: 2rem;
+            min-height: 500px;
+        }
+        
+        .desktop-layout .main-content {
+            grid-template-columns: 1fr 400px;
+            gap: 3rem;
+        }
+        
+        .recording-panel {
+            background: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 2rem;
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+        
+        .desktop-layout .recording-panel {
+            padding: 3rem;
+        }
+        
+        .record-button {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 2rem auto;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, var(--primary-blue), #1d4ed8);
+            box-shadow: 0 10px 30px rgba(59, 130, 246, 0.3);
+            touch-action: manipulation;
+        }
+        
+        .desktop-layout .record-button {
+            width: 180px;
+            height: 180px;
+            font-size: 4rem;
+            box-shadow: 0 20px 40px rgba(59, 130, 246, 0.3);
+        }
+        
+        .record-button:hover {
+            transform: translateY(-5px);
+        }
+        
+        .record-button:active {
+            transform: translateY(-2px) scale(0.95);
+        }
+        
+        .record-button.recording {
+            background: linear-gradient(135deg, var(--primary-red), #dc2626);
+            box-shadow: 0 10px 30px rgba(239, 68, 68, 0.5);
+            animation: pulse 2s infinite;
+        }
+        
+        .desktop-layout .record-button.recording {
+            box-shadow: 0 20px 40px rgba(239, 68, 68, 0.5);
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .timer {
+            position: absolute;
+            bottom: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.8);
+            color: #4ade80;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-family: 'Courier New', monospace;
+            font-size: 1rem;
+            font-weight: bold;
+            border: 1px solid rgba(74, 222, 128, 0.3);
+        }
+        
+        .desktop-layout .timer {
+            bottom: -30px;
+            padding: 12px 24px;
+            font-size: 1.3rem;
+            border: 2px solid rgba(74, 222, 128, 0.3);
+        }
+        
+        .status {
+            margin: 2rem 0;
+            font-size: 1rem;
+            color: var(--text-secondary);
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            line-height: 1.4;
+        }
+        
+        .desktop-layout .status {
+            font-size: 1.2rem;
+            min-height: 80px;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, var(--primary-green), #059669);
+            border: none;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            min-width: 150px;
+            touch-action: manipulation;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+        }
+        
+        .desktop-layout .btn {
+            padding: 16px 32px;
+            font-size: 1.1rem;
+            min-width: 180px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, var(--primary-red), #dc2626);
+            box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+        }
+        
+        .btn-danger:hover {
+            box-shadow: 0 6px 20px rgba(239, 68, 68, 0.4);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, #6b7280, #4b5563);
+            box-shadow: 0 4px 15px rgba(107, 114, 128, 0.3);
+        }
+        
+        .info-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+        
+        .card {
+            background: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(20px);
+            border-radius: 16px;
+            padding: 1.5rem;
+            border: 1px solid var(--border-color);
+        }
+        
+        .desktop-layout .card {
+            padding: 2rem;
+        }
+        
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+        
+        .stat {
+            text-align: center;
+            padding: 1rem;
+            background: rgba(15, 23, 42, 0.6);
+            border-radius: 8px;
+        }
+        
+        .stat-value {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #60a5fa;
+        }
+        
+        .desktop-layout .stat-value {
+            font-size: 1.5rem;
+        }
+        
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+        }
+        
+        .transcript {
+            background: rgba(15, 23, 42, 0.8);
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 1rem 0;
+            border-left: 4px solid var(--primary-blue);
+            max-height: 150px;
+            overflow-y: auto;
+            font-size: 0.9rem;
+            line-height: 1.4;
+            color: var(--text-secondary);
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        .desktop-layout .transcript {
+            max-height: 200px;
+            font-size: 0.95rem;
+            padding: 1.5rem;
+        }
+        
+        textarea {
+            width: 100%;
+            background: rgba(15, 23, 42, 0.8);
+            border: 2px solid #374151;
+            border-radius: 8px;
+            color: white;
+            padding: 1rem;
+            font-family: inherit;
+            font-size: 0.9rem;
+            line-height: 1.4;
+            resize: vertical;
+            min-height: 100px;
+        }
+        
+        .desktop-layout textarea {
+            font-size: 1rem;
+            min-height: 120px;
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        
+        .analysis {
+            display: grid;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+        
+        .desktop-layout .analysis {
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .section {
+            background: rgba(15, 23, 42, 0.6);
+            border-radius: 8px;
+            padding: 1rem;
+            border-left: 4px solid;
+        }
+        
+        .desktop-layout .section {
+            padding: 1.5rem;
+            border-radius: 12px;
+        }
+        
+        .section.summary { border-color: #60a5fa; }
+        .section.decisions { border-color: #34d399; }
+        .section.actions { border-color: #fbbf24; }
+        .section.risks { border-color: #f87171; }
+        .section.recommendations { border-color: #a78bfa; }
+        .section.next-steps { border-color: var(--text-secondary); }
+        
+        .section-title {
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1rem;
+        }
+        
+        .desktop-layout .section-title {
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .action-item {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 6px;
+            padding: 0.75rem;
+            margin: 0.5rem 0;
+        }
+        
+        .desktop-layout .action-item {
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 0.75rem 0;
+        }
+        
+        .action-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        
+        .deadline {
+            background: rgba(75, 85, 99, 0.6);
+            color: #d1d5db;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        .loading {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+            padding: 2rem;
+        }
+        
+        .desktop-layout .loading {
+            padding: 3rem;
+            gap: 1.5rem;
+        }
+        
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(59, 130, 246, 0.3);
+            border-top: 4px solid var(--primary-blue);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        .desktop-layout .spinner {
+            width: 60px;
+            height: 60px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .error-card {
+            background: rgba(239, 68, 68, 0.1);
+            border: 2px solid rgba(239, 68, 68, 0.3);
+            border-radius: 16px;
+            padding: 1.5rem;
+            text-align: center;
+        }
+        
+        .desktop-layout .error-card {
+            padding: 2rem;
+        }
+        
+        .error-icon {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+        
+        .desktop-layout .error-icon {
+            font-size: 3rem;
+        }
+        
+        .feature-list {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .feature-list li {
+            padding: 0.5rem 0;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+        
+        .feature-list li::before {
+            content: "✓";
+            color: #34d399;
+            font-weight: bold;
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .desktop-layout .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .desktop-layout .analysis {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-height: 700px) {
+            .mobile-layout .container {
+                padding-top: 100px;
+            }
+            
+            .mobile-layout .record-button {
+                width: 100px;
+                height: 100px;
+                font-size: 2rem;
+            }
+        }
+        
+        /* Keyboard shortcuts hint */
+        .shortcuts-hint {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            z-index: 1000;
+            transition: opacity 0.3s ease;
+        }
+        
+        .mobile-layout .shortcuts-hint {
+            display: none;
+        }
+    </style>
+</head>
+<body id="app-body">
+    <div class="header">
+        <div class="header-content">
+            <div class="logo">
+                <div>
+                    <div class="title">InsureVoice AI</div>
+                    <div class="subtitle">Análisis Inteligente de Reuniones</div>
+                </div>
+            </div>
+            <div class="device-badge">
+                <span id="device-icon">📱</span>
+                <span id="device-text">Detectando...</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Vista principal -->
+        <div id="home-view" class="main-content">
+            <div class="recording-panel">
+                <button id="record-button" class="record-button" onclick="startRecording()">
+                    🎤
+                    <div id="timer" class="timer hidden">00:00</div>
+                </button>
+                
+                <div id="status" class="status">
+                    Haz clic en el micrófono para comenzar la grabación
+                </div>
+                
+                <div id="controls" class="controls hidden">
+                    <button id="pause-btn" class="btn btn-secondary hidden" onclick="pauseRecording()">
+                        <span id="pause-text">⏸️ Pausar</span>
+                    </button>
+                    <button class="btn btn-danger" onclick="stopRecording()">
+                        ⏹️ Detener
+                    </button>
+                </div>
+            </div>
+            
+            <div class="info-panel">
+                <div class="card">
+                    <div class="card-title">🎯 Características</div>
+                    <ul class="feature-list">
+                        <li>Grabación de alta calidad</li>
+                        <li>Transcripción automática</li>
+                        <li>Análisis IA especializado</li>
+                        <li>Identificación de decisiones</li>
+                        <li>Reportes profesionales</li>
+                    </ul>
+                </div>
+                
+                <div class="card">
+                    <div class="card-title">📊 Estado Actual</div>
+                    <div class="stats">
+                        <div class="stat">
+                            <div class="stat-value" id="session-duration">00:00</div>
+                            <div class="stat-label">Duración</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value" id="words-transcribed">0</div>
+                            <div class="stat-label">Palabras</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card" id="live-transcript-card" class="hidden">
+                    <div class="card-title">📝 Transcripción en Vivo</div>
+                    <div id="live-transcript" class="transcript">
+                        Esperando que comiences a hablar...
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Vista de error -->
+        <div id="error-view" class="hidden">
+            <div class="error-card">
+                <div class="error-icon">🚫</div>
+                <h2 style="color: #f87171; margin-bottom: 1rem;">Error de Acceso al Micrófono</h2>
+                <p style="color: var(--text-secondary); margin-bottom: 2rem;">
+                    Para usar InsureVoice AI necesitas permitir el acceso al micrófono.
+                </p>
+                <div id="permission-instructions" style="text-align: left; margin: 1.5rem 0;">
+                    <!-- Se llenará dinámicamente según el dispositivo -->
+                </div>
+                <button class="btn" onclick="retryPermissions()">
+                    🔄 Intentar de Nuevo
+                </button>
+            </div>
+        </div>
+        
+        <!-- Vista de resultados -->
+        <div id="results-view" class="hidden">
+            <div class="card">
+                <div class="card-title">📁 Grabación Completada</div>
+                
+                <div class="stats">
+                    <div class="stat">
+                        <div class="stat-value" id="final-duration">00:00</div>
+                        <div class="stat-label">Duración</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value" id="final-words">0</div>
+                        <div class="stat-label">Palabras</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value" id="file-size">0 KB</div>
+                        <div class="stat-label">Tamaño</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value" id="quality-indicator">Buena</div>
+                        <div class="stat-label">Calidad</div>
+                    </div>
+                </div>
+                
+                <div id="auto-transcript-section" class="hidden">
+                    <div style="color: var(--text-muted); margin-bottom: 0.5rem; font-size: 0.9rem;">
+                        📝 Transcripción automática capturada:
+                    </div>
+                    <div id="auto-transcript" class="transcript"></div>
+                </div>
+                
+                <div style="margin: 1.5rem 0;">
+                    <label style="display: block; color: var(--text-secondary); margin-bottom: 0.75rem; font-weight: 600;">
+                        Información adicional (opcional):
+                    </label>
+                    <textarea 
+                        id="manual-description" 
+                        placeholder="Describe contexto adicional, decisiones importantes, o detalles relevantes..."
+                    ></textarea>
+                </div>
+                
+                <div class="controls">
+                    <button class="btn btn-secondary" onclick="backToRecording()">
+                        🔙 Volver
+                    </button>
+                    <button class="btn" onclick="analyzeContent()">
+                        🧠 Analizar
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Vista de procesamiento -->
+        <div id="processing-view" class="hidden">
+            <div class="card loading">
+                <div class="spinner"></div>
+                <h2>Procesando con IA</h2>
+                <p style="color: var(--text-muted);">
+                    Analizando contenido y generando insights profesionales...
+                </p>
+            </div>
+        </div>
+        
+        <!-- Vista de análisis -->
+        <div id="analysis-view" class="hidden">
+            <div style="text-align: center; margin-bottom: 2rem; padding-bottom: 2rem; border-bottom: 2px solid var(--border-color);">
+                <h1 style="color: var(--text-primary); margin-bottom: 1rem;">📊 Análisis Completado</h1>
+                <p style="color: var(--text-muted);">
+                    <span id="analysis-duration">00:00</span> • 
+                    <span id="analysis-words">0</span> palabras analizadas
+                </p>
+            </div>
+
+            <div id="analysis-content" class="analysis">
+                <!-- Se llenará dinámicamente -->
+            </div>
+
+            <div style="margin-top: 2rem;">
+                <div class="controls">
+                    <button class="btn btn-secondary" onclick="newRecording()">
+                        🔄 Nueva
+                    </button>
+                    <button class="btn" onclick="exportAnalysis()">
+                        📤 Exportar
+                    </button>
+                    <button id="print-btn" class="btn btn-secondary hidden" onclick="printAnalysis()">
+                        🖨️ Imprimir
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Shortcuts hint for desktop -->
+    <div class="shortcuts-hint" id="shortcuts-hint">
+        <div style="margin-bottom: 5px;"><strong>Atajos:</strong></div>
+        <div>Ctrl + Espacio: Grabar</div>
+        <div>Ctrl + P: Pausar</div>
+    </div>
+
+    <script>
+        // Variables globales
+        let isRecording = false;
+        let isPaused = false;
+        let mediaRecorder = null;
+        let audioChunks = [];
+        let startTime = 0;
+        let recordingTime = 0;
+        let pausedTime = 0;
+        let timerInterval = null;
+        let audioBlob = null;
+        let transcript = '';
+        let recognition = null;
+        let analysisData = null;
+        let wordCount = 0;
+        let isDesktop = false;
+        let isMobile = false;
+        let isIOS = false;
+        let isAndroid = false;
+
+        // Elementos DOM
+        const appBody = document.getElementById('app-body');
+        const deviceIcon = document.getElementById('device-icon');
+        const deviceText = document.getElementById('device-text');
+        const homeView = document.getElementById('home-view');
+        const errorView = document.getElementById('error-view');
+        const resultsView = document.getElementById('results-view');
+        const processingView = document.getElementById('processing-view');
+        const analysisView = document.getElementById('analysis-view');
+        const recordButton = document.getElementById('record-button');
+        const timer = document.getElementById('timer');
+        const status = document.getElementById('status');
+        const controls = document.getElementById('controls');
+        const pauseBtn = document.getElementById('pause-btn');
+        const liveTranscriptCard = document.getElementById('live-transcript-card');
+        const liveTranscript = document.getElementById('live-transcript');
+        const shortcutsHint = document.getElementById('shortcuts-hint');
+
+        // Detectar dispositivo
+        function detectDevice() {
+            const userAgent = navigator.userAgent.toLowerCase();
+            const platform = navigator.platform.toLowerCase();
+            
+            isIOS = /iphone|ipad|ipod/.test(userAgent);
+            isAndroid = /android/.test(userAgent);
+            isMobile = isIOS || isAndroid || window.innerWidth <= 768;
+            isDesktop = !isMobile;
+            
+            // Configurar layout
+            if (isDesktop) {
+                appBody.classList.add('desktop-layout');
+                deviceIcon.textContent = '💻';
+                deviceText.textContent = 'Desktop';
+                
+                // Mostrar botón pausar en desktop
+                pauseBtn.classList.remove('hidden');
+                
+                // Mostrar botón imprimir en análisis
+                document.getElementById('print-btn').classList.remove('hidden');
+                
+                // Configurar shortcuts hint
+                setTimeout(() => {
+                    shortcutsHint.style.opacity = '0.3';
+                }, 5000);
+                
+            } else {
+                appBody.classList.add('mobile-layout');
+                
+                if (isIOS) {
+                    deviceIcon.textContent = '📱';
+                    deviceText.textContent = 'iPhone';
+                } else if (isAndroid) {
+                    deviceIcon.textContent = '🤖';
+                    deviceText.textContent = 'Android';
+                } else {
+                    deviceIcon.textContent = '📱';
+                    deviceText.textContent = 'Móvil';
+                }
+                
+                // Configurar comportamiento móvil
+                setupMobileBehavior();
+            }
+            
+            console.log(`Device detected: ${isDesktop ? 'Desktop' : 'Mobile'} (${isIOS ? 'iOS' : isAndroid ? 'Android' : 'Other'})`);
+        }
+
+        // Configurar comportamiento móvil
+        function setupMobileBehavior() {
+            // Prevenir zoom en iOS
+            document.addEventListener('touchstart', function(e) {
+                if (e.touches.length > 1) {
+                    e.preventDefault();
+                }
+            });
+            
+            let lastTouchEnd = 0;
+            document.addEventListener('touchend', function(e) {
+                const now = (new Date()).getTime();
+                if (now - lastTouchEnd <= 300) {
+                    e.preventDefault();
+                }
+                lastTouchEnd = now;
+            }, false);
+            
+            // Prevenir scroll bounce
+            document.body.style.overscrollBehavior = 'none';
+        }
+
+        // Formatear tiempo
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        // Actualizar timer
+        function updateTimer() {
+            if (!isPaused) {
+                recordingTime = Math.floor((Date.now() - startTime - pausedTime) / 1000);
+                timer.textContent = formatTime(recordingTime);
+                document.getElementById('session-duration').textContent = formatTime(recordingTime);
+            }
+        }
+
+        // Actualizar contador de palabras
+        function updateWordCount() {
+            wordCount = transcript.split(' ').filter(word => word.length > 0).length;
+            document.getElementById('words-transcribed').textContent = wordCount;
+        }
+
+        // Configurar reconocimiento de voz
+        function setupSpeechRecognition() {
+            if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+                return null;
+            }
+            
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            recognition = new SpeechRecognition();
+            
+            recognition.continuous = true;
+            recognition.interimResults = true;
+            recognition.lang = 'es-ES';
+            
+            recognition.onresult = (event) => {
+                let finalTranscript = '';
+                let interimTranscript = '';
+                
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    if (event.results[i].isFinal) {
+                        finalTranscript += event.results[i][0].transcript + ' ';
+                    } else {
+                        interimTranscript += event.results[i][0].transcript;
+                    }
+                }
+                
+                transcript += finalTranscript;
+                const displayText = transcript + interimTranscript;
+                
+                liveTranscript.textContent = displayText || 'Esperando que comiences a hablar...';
+                liveTranscript.scrollTop = liveTranscript.scrollHeight;
+                
+                updateWordCount();
+            };
+            
+            recognition.onerror = (event) => {
+                console.log('Speech recognition error:', event.error);
+            };
+            
+            recognition.onend = () => {
+                if (isRecording && !isPaused) {
+                    setTimeout(() => {
+                        try {
+                            recognition.start();
+                        } catch (e) {
+                            console.log('Recognition restart failed');
+                        }
+                    }, 100);
+                }
+            };
+            
+            return recognition;
+        }
+
+        // Iniciar grabación
+        async function startRecording() {
+            try {
+                status.textContent = 'Solicitando acceso al micrófono...';
+                
+                const stream = await navigator.mediaDevices.getUserMedia({ 
+                    audio: {
+                        echoCancellation: true,
+                        noiseSuppression: true,
+                        autoGainControl: true
+                    } 
+                });
+                
+                // Configurar MediaRecorder
+                const options = {};
+                if (MediaRecorder.isTypeSupported('audio/webm;codecs=opus')) {
+                    options.mimeType = 'audio/webm;codecs=opus';
+                } else if (MediaRecorder.isTypeSupported('audio/webm')) {
+                    options.mimeType = 'audio/webm';
+                } else if (MediaRecorder.isTypeSupported('audio/mp4')) {
+                    options.mimeType = 'audio/mp4';
+                }
+                
+                mediaRecorder = new MediaRecorder(stream, options);
+                audioChunks = [];
+                transcript = '';
+                wordCount = 0;
+                pausedTime = 0;
+                
+                mediaRecorder.ondataavailable = (event) => {
+                    if (event.data.size > 0) {
+                        audioChunks.push(event.data);
+                    }
+                };
+                
+                mediaRecorder.onstop = () => {
+                    audioBlob = new Blob(audioChunks, { type: mediaRecorder.mimeType });
+                    stream.getTracks().forEach(track => track.stop());
+                    showResults();
+                };
+                
+                // Configurar transcripción
+                recognition = setupSpeechRecognition();
+                if (recognition) {
+                    try {
+                        recognition.start();
+                        liveTranscriptCard.classList.remove('hidden');
+                    } catch (e) {
+                        console.log('Speech recognition failed to start');
+                    }
+                }
+                
+                // Iniciar grabación
+                mediaRecorder.start(1000);
+                startTime = Date.now();
+                isRecording = true;
+                isPaused = false;
+                
+                // UI updates
+                recordButton.textContent = '🔴';
+                recordButton.classList.add('recording');
+                timer.classList.remove('hidden');
+                controls.classList.remove('hidden');
+                status.textContent = '🎙️ Grabando... Habla claramente hacia el micrófono';
+                
+                // Iniciar timer
+                timerInterval = setInterval(updateTimer, 1000);
+                
+                // Vibración en móvil
+                if (isMobile && navigator.vibrate) {
+                    navigator.vibrate(100);
+                }
+                
+            } catch (error) {
+                console.error('Error accessing microphone:', error);
+                showError();
+            }
+        }
+
+        // Pausar/reanudar grabación (solo desktop)
+        function pauseRecording() {
+            if (!mediaRecorder || !isRecording || isMobile) return;
+            
+            if (isPaused) {
+                // Reanudar
+                mediaRecorder.resume();
+                if (recognition) {
+                    try {
+                        recognition.start();
+                    } catch (e) {
+                        console.log('Recognition already running');
+                    }
+                }
+                
+                startTime = Date.now();
+                isPaused = false;
+                
+                recordButton.classList.add('recording');
+                recordButton.textContent = '🔴';
+                status.textContent = '🎙️ Grabando... Habla claramente hacia el micrófono';
+                document.getElementById('pause-text').textContent = '⏸️ Pausar';
+                
+                timerInterval = setInterval(updateTimer, 1000);
+                
+            } else {
+                // Pausar
+                mediaRecorder.pause();
+                if (recognition) {
+                    recognition.stop();
+                }
+                
+                pausedTime += Date.now() - startTime;
+                isPaused = true;
+                
+                recordButton.classList.remove('recording');
+                recordButton.textContent = '⏸️';
+                status.textContent = '⏸️ Grabación pausada - Haz clic en Reanudar';
+                document.getElementById('pause-text').textContent = '▶️ Reanudar';
+                
+                clearInterval(timerInterval);
+            }
+        }
+
+        // Detener grabación
+        function stopRecording() {
+            if (!mediaRecorder || !isRecording) return;
+            
+            mediaRecorder.stop();
+            if (recognition) {
+                recognition.stop();
+                recognition = null;
+            }
+            isRecording = false;
+            isPaused = false;
+            
+            clearInterval(timerInterval);
+            status.textContent = 'Procesando grabación...';
+            
+            // Vibración en móvil
+            if (isMobile && navigator.vibrate) {
+                navigator.vibrate([100, 100, 100]);
+            }
+        }
+
+        // Mostrar error
+        function showError() {
+            homeView.classList.add('hidden');
+            errorView.classList.remove('hidden');
+            
+            // Instrucciones específicas por dispositivo
+            const instructionsDiv = document.getElementById('permission-instructions');
+            let instructions = '';
+            
+            if (isIOS) {
+                instructions = `
+                    <div style="background: rgba(15, 23, 42, 0.8); border-radius: 8px; padding: 1rem;">
+                        <h4 style="color: #60a5fa; margin-bottom: 0.5rem;">📱 Para iPhone/iPad:</h4>
+                        <ol style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.4; padding-left: 1rem;">
+                            <li>Configuración → Privacidad y Seguridad → Micrófono</li>
+                            <li>Busca Safari/Chrome y actívalo</li>
+                            <li>O toca el ícono AA en la barra de direcciones</li>
+                            <li>Configuración del sitio web → Micrófono → Permitir</li>
+                        </ol>
+                    </div>
+                `;
+            } else if (isAndroid) {
+                instructions = `
+                    <div style="background: rgba(15, 23, 42, 0.8); border-radius: 8px; padding: 1rem;">
+                        <h4 style="color: #60a5fa; margin-bottom: 0.5rem;">🤖 Para Android:</h4>
+                        <ol style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.4; padding-left: 1rem;">
+                            <li>Toca el ícono de candado en la barra de direcciones</li>
+                            <li>Selecciona "Micrófono" → "Permitir"</li>
+                            <li>O ve a Configuración → Apps → Chrome → Permisos</li>
+                            <li>Activa "Micrófono"</li>
+                        </ol>
+                    </div>
+                `;
+            } else {
+                instructions = `
+                    <div style="background: rgba(15, 23, 42, 0.8); border-radius: 8px; padding: 1rem;">
+                        <h4 style="color: #60a5fa; margin-bottom: 0.5rem;">💻 Para Desktop:</h4>
+                        <ol style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.4; padding-left: 1rem;">
+                            <li>Busca el ícono 🔒 o 🎤 en la barra de direcciones</li>
+                            <li>Haz clic y selecciona "Permitir micrófono"</li>
+                            <li>O ve a Configuración del sitio → Micrófono → Permitir</li>
+                        </ol>
+                    </div>
+                `;
+            }
+            
+            instructionsDiv.innerHTML = instructions;
+        }
+
+        // Reintentar permisos
+        function retryPermissions() {
+            errorView.classList.add('hidden');
+            homeView.classList.remove('hidden');
+            resetUI();
+        }
+
+        // Volver a grabación
+        function backToRecording() {
+            resultsView.classList.add('hidden');
+            homeView.classList.remove('hidden');
+            resetUI();
+        }
+
+        // Resetear UI
+        function resetUI() {
+            recordButton.textContent = '🎤';
+            recordButton.classList.remove('recording');
+            timer.classList.add('hidden');
+            controls.classList.add('hidden');
+            liveTranscriptCard.classList.add('hidden');
+            
+            if (isDesktop) {
+                status.textContent = 'Haz clic en el micrófono para comenzar la grabación';
+            } else {
+                status.textContent = 'Toca el micrófono para empezar a grabar';
+            }
+            
+            document.getElementById('session-duration').textContent = '00:00';
+            document.getElementById('words-transcribed').textContent = '0';
+            document.getElementById('manual-description').value = '';
+            
+            timer.textContent = '00:00';
+            document.getElementById('pause-text').textContent = '⏸️ Pausar';
+        }
+
+        // Mostrar resultados
+        function showResults() {
+            homeView.classList.add('hidden');
+            resultsView.classList.remove('hidden');
+            
+            const duration = formatTime(recordingTime);
+            const fileSize = audioBlob ? 
+                (audioBlob.size > 1024 * 1024 ? 
+                    (audioBlob.size / (1024 * 1024)).toFixed(2) + ' MB' : 
+                    Math.round(audioBlob.size / 1024) + ' KB') : '0 KB';
+            const quality = audioBlob && audioBlob.size > 100000 ? 'Excelente' : 'Buena';
+            
+            document.getElementById('final-duration').textContent = duration;
+            document.getElementById('final-words').textContent = wordCount;
+            document.getElementById('file-size').textContent = fileSize;
+            document.getElementById('quality-indicator').textContent = quality;
+            
+            // Mostrar transcripción si está disponible
+            if (transcript.trim().length > 10) {
+                const autoTranscriptSection = document.getElementById('auto-transcript-section');
+                const autoTranscriptDiv = document.getElementById('auto-transcript');
+                autoTranscriptSection.classList.remove('hidden');
+                autoTranscriptDiv.textContent = transcript.trim();
+                
+                // Pre-llenar descripción manual
+                document.getElementById('manual-description').value = transcript.trim();
+            }
+        }
+
+        // Analizar contenido
+        async function analyzeContent() {
+            const manualDescription = document.getElementById('manual-description').value.trim();
+            const analysisText = manualDescription || transcript.trim();
+            
+            if (analysisText.length < 5) {
+                alert('Por favor, proporciona información sobre la reunión para crear un análisis.');
+                return;
+            }
+            
+            resultsView.classList.add('hidden');
+            processingView.classList.remove('hidden');
+            
+            try {
+                // Intentar análisis con Claude
+                analysisData = await analyzeWithClaude(analysisText);
+                showAnalysis();
+            } catch (error) {
+                console.error('Claude analysis failed:', error);
+                // Análisis local como fallback
+                analysisData = createLocalAnalysis(analysisText);
+                showAnalysis();
+            }
+        }
+
+        // Analizar con Claude
+        async function analyzeWithClaude(content) {
+            const response = await fetch("https://api.anthropic.com/v1/messages", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    model: "claude-sonnet-4-20250514",
+                    max_tokens: 1500,
+                    messages: [{
+                        role: "user",
+                        content: `Analiza esta reunión de seguros y responde SOLO en JSON válido:
+
+"${content}"
+
+{
+  "summary": "Resumen ejecutivo en 2-3 oraciones",
+  "decisions": ["Lista de decisiones tomadas"],
+  "actions": [{"who": "persona responsable", "what": "tarea específica", "when": "plazo"}],
+  "risks": ["Riesgos identificados"],
+  "recommendations": ["Recomendaciones específicas"],
+  "nextSteps": "Próximos pasos detallados"
+}`
+                    }]
+                })
+            });
+
+            if (!response.ok) throw new Error('API failed');
+            
+            const data = await response.json();
+            let text = data.content[0].text.replace(/```json\n?/g, "").replace(/```\n?/g, "").trim();
+            return JSON.parse(text);
+        }
+
+        // Análisis local
+        function createLocalAnalysis(content) {
+            const contentWordCount = content.split(' ').length;
+            const hasDecisions = /decid|acord|aprob/i.test(content);
+            const hasProblems = /problem|riesgo|preocup/i.test(content);
+            const hasMeeting = /reuni|junt|encuentro/i.test(content);
+            
+            return {
+                summary: `Reunión de ${formatTime(recordingTime)} documentada con ${contentWordCount} palabras analizadas. ${hasDecisions ? 'Se tomaron decisiones importantes.' : ''} ${hasProblems ? 'Se identificaron desafíos.' : ''} ${hasMeeting ? 'Se planificaron próximos encuentros.' : ''}`,
+                decisions: hasDecisions ? 
+                    ['Decisiones importantes tomadas durante la reunión'] : 
+                    ['No se identificaron decisiones específicas'],
+                actions: [{
+                    who: 'Equipo',
+                    what: 'Revisar puntos discutidos y definir próximos pasos',
+                    when: 'Próxima reunión'
+                }],
+                risks: hasProblems ? 
+                    ['Problemas mencionados que requieren seguimiento'] : 
+                    ['No se identificaron riesgos específicos'],
+                recommendations: [
+                    'Documentar decisiones de manera más específica',
+                    'Definir responsables y plazos claros',
+                    'Implementar seguimiento regular'
+                ],
+                nextSteps: 'Planificar próxima reunión para dar seguimiento a compromisos adquiridos'
+            };
+        }
+
+        // Mostrar análisis
+        function showAnalysis() {
+            processingView.classList.add('hidden');
+            analysisView.classList.remove('hidden');
+            
+            document.getElementById('analysis-duration').textContent = formatTime(recordingTime);
+            document.getElementById('analysis-words').textContent = wordCount || transcript.split(' ').length;
+            
+            const analysisContent = document.getElementById('analysis-content');
+            analysisContent.innerHTML = `
+                <div class="section summary">
+                    <div class="section-title" style="color: #60a5fa;">📄 Resumen Ejecutivo</div>
+                    <p style="color: var(--text-secondary); line-height: 1.5;">${analysisData.summary}</p>
+                </div>
+                
+                <div class="section decisions">
+                    <div class="section-title" style="color: #34d399;">✅ Decisiones</div>
+                    ${analysisData.decisions.map(d => `<div style="margin: 0.5rem 0; color: var(--text-secondary);">• ${d}</div>`).join('')}
+                </div>
+                
+                <div class="section actions">
+                    <div class="section-title" style="color: #fbbf24;">⏰ Próximos Pasos</div>
+                    ${analysisData.actions.map(a => `
+                        <div class="action-item">
+                            <div class="action-header">
+                                <strong style="color: #fbbf24;">${a.who}</strong>
+                                <span class="deadline">${a.when}</span>
+                            </div>
+                            <div style="color: var(--text-secondary);">${a.what}</div>
+                        </div>
+                    `).join('')}
+                </div>
+                
+                <div class="section risks">
+                    <div class="section-title" style="color: #f87171;">⚠️ Riesgos</div>
+                    ${analysisData.risks.map(r => `<div style="margin: 0.5rem 0; color: var(--text-secondary);">• ${r}</div>`).join('')}
+                </div>
+                
+                <div class="section recommendations">
+                    <div class="section-title" style="color: #a78bfa;">💡 Recomendaciones</div>
+                    ${analysisData.recommendations.map(r => `<div style="margin: 0.5rem 0; color: var(--text-secondary);">• ${r}</div>`).join('')}
+                </div>
+                
+                <div class="section next-steps">
+                    <div class="section-title" style="color: var(--text-secondary);">📅 Próximos Pasos</div>
+                    <p style="color: var(--text-secondary); line-height: 1.5;">${analysisData.nextSteps}</p>
+                </div>
+            `;
+        }
+
+        // Exportar análisis
+        function exportAnalysis() {
+            if (!analysisData) return;
+            
+            const deviceType = isDesktop ? 'Desktop' : isMobile ? (isIOS ? 'iPhone' : isAndroid ? 'Android' : 'Móvil') : 'Desconocido';
+            
+            let content = `ANÁLISIS DE REUNIÓN - InsureVoice AI\n`;
+            content += `=====================================\n`;
+            content += `Fecha: ${new Date().toLocaleDateString('es-ES')}\n`;
+            content += `Duración: ${formatTime(recordingTime)}\n`;
+            content += `Dispositivo: ${deviceType}\n`;
+            content += `Palabras analizadas: ${wordCount || transcript.split(' ').length}\n`;
+            content += `Generado: ${new Date().toLocaleString('es-ES')}\n\n`;
+            
+            content += `RESUMEN EJECUTIVO:\n${analysisData.summary}\n\n`;
+            content += `DECISIONES:\n${analysisData.decisions.map((d, i) => `${i + 1}. ${d}`).join('\n')}\n\n`;
+            content += `PRÓXIMOS PASOS:\n${analysisData.actions.map((a, i) => `${i + 1}. ${a.who}: ${a.what} (${a.when})`).join('\n')}\n\n`;
+            content += `RIESGOS:\n${analysisData.risks.map((r, i) => `${i + 1}. ${r}`).join('\n')}\n\n`;
+            content += `RECOMENDACIONES:\n${analysisData.recommendations.map((r, i) => `${i + 1}. ${r}`).join('\n')}\n\n`;
+            content += `PRÓXIMOS PASOS:\n${analysisData.nextSteps}\n\n`;
+            
+            if (transcript.trim()) {
+                content += `TRANSCRIPCIÓN:\n${'-'.repeat(40)}\n${transcript.trim()}\n\n`;
+            }
+            
+            const manualDesc = document.getElementById('manual-description').value.trim();
+            if (manualDesc && manualDesc !== transcript.trim()) {
+                content += `INFORMACIÓN ADICIONAL:\n${'-'.repeat(40)}\n${manualDesc}\n\n`;
+            }
+            
+            content += `---\nGenerado por InsureVoice AI Universal - ${deviceType}`;
+            
+            // Crear y descargar archivo
+            const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `reunion-${new Date().toISOString().split('T')[0]}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            // Feedback
+            if (isMobile && navigator.vibrate) {
+                navigator.vibrate([100, 100, 100]);
+            }
+            
+            const exportBtn = event.target;
+            const originalText = exportBtn.textContent;
+            exportBtn.textContent = '✅ Exportado';
+            setTimeout(() => {
+                exportBtn.textContent = originalText;
+            }, 2000);
+        }
+
+        // Imprimir (solo desktop)
+        function printAnalysis() {
+            if (!isDesktop || !analysisData) return;
+            
+            const analysisContent = document.getElementById('analysis-content').innerHTML;
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <html>
+                <head>
+                    <title>Análisis de Reunión - InsureVoice AI</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; margin: 2cm; color: #333; }
+                        h1 { color: #1e40af; border-bottom: 2px solid #1e40af; padding-bottom: 10px; }
+                        .section { margin: 1.5rem 0; padding: 1rem; border-left: 4px solid #3b82f6; background: #f8fafc; }
+                        .section-title { font-weight: bold; color: #1e40af; margin-bottom: 0.5rem; }
+                        .action-item { background: #f1f5f9; padding: 0.75rem; margin: 0.5rem 0; border-radius: 4px; }
+                        @media print { .no-print { display: none; } }
+                    </style>
+                </head>
+                <body>
+                    <h1>📊 Análisis de Reunión - InsureVoice AI</h1>
+                    <p><strong>Fecha:</strong> ${new Date().toLocaleDateString('es-ES')}</p>
+                    <p><strong>Duración:</strong> ${formatTime(recordingTime)}</p>
+                    <hr>
+                    ${analysisContent}
+                    <hr>
+                    <p style="font-size: 0.8em; color: #666; margin-top: 2rem;">
+                        Generado por InsureVoice AI Universal - ${new Date().toLocaleString('es-ES')}
+                    </p>
+                </body>
+                </html>
+            `);
+            printWindow.document.close();
+            printWindow.print();
+        }
+
+        // Nueva grabación
+        function newRecording() {
+            // Reset variables
+            isRecording = false;
+            isPaused = false;
+            mediaRecorder = null;
+            audioChunks = [];
+            recordingTime = 0;
+            pausedTime = 0;
+            audioBlob = null;
+            transcript = '';
+            analysisData = null;
+            wordCount = 0;
+            
+            if (recognition) {
+                recognition.stop();
+                recognition = null;
+            }
+            
+            clearInterval(timerInterval);
+            
+            // Reset UI
+            analysisView.classList.add('hidden');
+            homeView.classList.remove('hidden');
+            resetUI();
+            
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Keyboard shortcuts (solo desktop)
+        function setupKeyboardShortcuts() {
+            if (!isDesktop) return;
+            
+            document.addEventListener('keydown', function(e) {
+                if (e.ctrlKey || e.metaKey) {
+                    if (e.code === 'Space') {
+                        e.preventDefault();
+                        if (!isRecording) {
+                            startRecording();
+                        } else {
+                            stopRecording();
+                        }
+                    } else if (e.code === 'KeyP' && isRecording) {
+                        e.preventDefault();
+                        pauseRecording();
+                    }
+                }
+            });
+        }
+
+        // Inicialización
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('InsureVoice AI Universal loaded');
+            
+            // Detectar y configurar dispositivo
+            detectDevice();
+            
+            // Configurar shortcuts si es desktop
+            setupKeyboardShortcuts();
+            
+            // Logging para debug
+            console.log(`Platform: ${navigator.platform}`);
+            console.log(`User Agent: ${navigator.userAgent}`);
+            console.log(`Screen: ${window.innerWidth}x${window.innerHeight}`);
+        });
+    </script>
+</body>
+</html>
